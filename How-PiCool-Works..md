@@ -19,4 +19,22 @@ Seeing that temperature gave me hope. So Here it is.
 1. motd
    As was preluded to, to read the temperature I took a look into how to adjust the login message and found [this](https://linuxconfig.org/disable-dynamic-motd-and-news-on-ubuntu-20-04-focal-fossa-linux) article. I then took a look into `motd`. This exists in the `/etc/update-motd.d` folder
 2. landscape
-In this folder one might notice the `50-landscape-sysinfo` file. This points to the `landscape-info` executeable. Which for me is located in `/usr/bin/landscape-sysinfo` and happens to just be a python script. And it has a [manpage](http://manpages.ubuntu.com/manpages/cosmic/man1/landscape-sysinfo.1.html). 
+In this folder one might notice the `50-landscape-sysinfo` file. This points to the `landscape-info` executeable. Which for me is located in `/usr/bin/landscape-sysinfo` and happens to just be a python script. And it has a [manpage](http://manpages.ubuntu.com/manpages/cosmic/man1/landscape-sysinfo.1.html). This means all I need to do to read the temperature is
+
+**TLDR**
+`landscape-sysinfo --sysinfo-plugins=Temperature`
+which outputs the string:
+`  Temperature: 58.9 C`. which can be parsed to grab the temperature.
+
+### Controlling the Fan
+I was actually super ticked that RPi.GPIO wasn't going to work. I thought we were done. Then I found [this](https://dev.to/tardisgallifrey/raspberry-pi-gpio-4-ways-45do) gem. So how it is done in python is pretty much the exact same way Dave's example works out. Turns out you can control GPIO on raspi by writing to a series of files in `/sys/class/gpio/`. Here are the basics summed up from Dave's blog.
+1. write the pin# you want to setup gpio on to `/sys/class/gpio/export`
+  - eg `echo "4" >> /sys/class/gpio/export`
+  - This will setup a new folder for you to write to called `gpio<n>` where n is the number you input
+2. Write whether or not it is going to be input or output ("in"/"out") to `/sys/class/gpio/gpio<n>/direction`
+  - eg `echo "out" >> /sys/class/gpio/gpio4/direction`
+3. Write "0" or "1" to `/sys/class/gpio/gpio<n>/value` to activate/deactivate the pin.
+  - eg `echo "1" >> /sys/class/gpio/gpio4/value`
+
+**TLDR**
+Follow the Python example [here](https://dev.to/tardisgallifrey/raspberry-pi-gpio-4-ways-45do)
